@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de adviento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Figtree:wght@400;600&family=Gloock&display=swap" rel="stylesheet">
+<style>
+/* Idea: noche de invierno, casillas de papel con marco fino que se abren como puertas, carta crema al abrir. */
+:root {
+  --bg: #121628;
+  --bg-2: #1d2344;
+  --cream: #f6ead2;
+  --ink: #2a2230;
+  --gold: #e8b84f;
+  --cranberry: #8f2a3d;
+  --pine: #1f4a3d;
+  --ochre: #8a5f1c;
+  --slate: #2d3f73;
+  --font-display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --font-hand: 'Caveat', 'Segoe Script', 'Bradley Hand', cursive;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--bg-2) 0%, transparent 70%),
+    var(--bg);
+  color: var(--cream);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body.noscroll { overflow: hidden; }
+
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+main {
+  position: relative; z-index: 1;
+  max-width: 960px; margin: 0 auto;
+  padding: 36px 16px 56px;
+}
+
+/* Encabezado */
+header { text-align: center; margin-bottom: 28px; }
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: .78rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold);
+}
+h1 {
+  margin: 0;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(2.3rem, 9vw, 4rem); line-height: 1.05;
+  text-wrap: balance;
+}
+.para {
+  margin: 6px 0 0;
+  font-family: var(--font-hand); font-weight: 600;
+  font-size: clamp(1.8rem, 6vw, 2.5rem); color: var(--gold);
+}
+.status { margin: 18px auto 0; max-width: 34rem; color: rgba(246,234,210,.82); text-wrap: balance; }
+.progress { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 14px; font-size: .85rem; font-variant-numeric: tabular-nums; color: rgba(246,234,210,.72); }
+.bar { width: 140px; height: 4px; border-radius: 4px; background: rgba(246,234,210,.18); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .6s ease; }
+.badge {
+  display: inline-block; margin-top: 12px; padding: 3px 12px; border-radius: 99px;
+  border: 1px solid var(--gold); color: var(--gold);
+  font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+}
+.badge[hidden] { display: none; }
+
+/* Casillas */
+.grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  perspective: 900px; list-style: none; margin: 0; padding: 0;
+}
+@media (min-width: 700px) { .grid { grid-template-columns: repeat(6, 1fr); gap: 14px; } }
+
+.door {
+  position: relative; display: block; width: 100%; aspect-ratio: 3 / 4;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.door:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 10px; }
+
+.inside {
+  position: absolute; inset: 0; border-radius: 10px;
+  display: grid; place-items: center; color: var(--gold);
+  background: radial-gradient(circle at 50% 55%, rgba(232,184,79,.3), #0c0f1e 72%);
+  box-shadow: inset 0 0 18px rgba(0,0,0,.55);
+}
+.inside .ic { width: 38%; height: auto; aspect-ratio: 1; }
+
+.leaf {
+  position: absolute; inset: 0; border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--face);
+  box-shadow: 0 6px 14px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.14);
+  transform-origin: left center;
+  transition: transform .8s cubic-bezier(.3,.7,.2,1), filter .3s;
+}
+.leaf::before {
+  content: ""; position: absolute; inset: 6px; border-radius: 6px;
+  border: 1px solid rgba(246,234,210,.38); pointer-events: none;
+}
+.num { font-family: var(--font-display); font-size: clamp(1.6rem, 6.4vw, 2.4rem); line-height: 1; color: var(--cream); }
+.tag { min-height: 1em; font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.lock { position: absolute; bottom: 12%; width: 14px; height: 14px; color: var(--cream); opacity: .75; display: none; }
+
+.c0 { --face: linear-gradient(160deg, #a63248, var(--cranberry)); }
+.c1 { --face: linear-gradient(160deg, #2a6352, var(--pine)); }
+.c2 { --face: linear-gradient(160deg, #a37326, var(--ochre)); }
+.c3 { --face: linear-gradient(160deg, #3a5096, var(--slate)); }
+
+.door.locked .leaf { filter: brightness(.6) saturate(.6); }
+.door.locked .lock { display: block; }
+.door.ready .leaf { animation: glow 2.6s ease-in-out infinite; }
+.door.ready:hover .leaf, .door.opened:hover .leaf { transform: translateY(-3px); }
+.door.opened .leaf { transform: rotateY(-72deg); }
+.door.opened:hover .leaf { transform: rotateY(-78deg); }
+.door.shake .leaf { animation: shake .4s; }
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 1.5px rgba(232,184,79,.8), 0 0 6px rgba(232,184,79,.25); }
+  50% { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 1.5px var(--gold), 0 0 20px rgba(232,184,79,.6); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.hint { margin: 26px 0 0; text-align: center; font-size: .82rem; color: rgba(246,234,210,.6); }
+
+/* Aviso breve */
+#toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 30;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 12px;
+  background: var(--cream); color: var(--ink); font-size: .92rem; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+  transition: opacity .25s, transform .25s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Carta */
+.overlay {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; place-items: center; padding: 16px;
+  background: rgba(8,10,22,.72);
+  animation: fade .25s ease;
+}
+.overlay[hidden] { display: none; }
+.sheet {
+  position: relative; width: 100%; max-width: 440px; max-height: calc(100% - 8px); overflow-y: auto;
+  padding: 34px 28px 28px; border-radius: 14px;
+  background: var(--cream); color: var(--ink);
+  border-top: 8px solid var(--accent, var(--cranberry));
+  box-shadow: 0 24px 60px rgba(0,0,0,.55);
+  animation: rise .45s cubic-bezier(.2,.8,.2,1);
+}
+.sheet[data-c="0"] { --accent: var(--cranberry); }
+.sheet[data-c="1"] { --accent: var(--pine); }
+.sheet[data-c="2"] { --accent: var(--ochre); }
+.sheet[data-c="3"] { --accent: var(--slate); }
+.sheet:focus { outline: none; }
+.m-day {
+  position: absolute; top: 10px; right: 56px;
+  font-family: var(--font-display); font-size: 4.2rem; line-height: 1;
+  color: var(--accent); opacity: .22; pointer-events: none;
+}
+.sheet .eyebrow { color: var(--accent); margin-bottom: 8px; }
+.sheet h2 {
+  margin: 0 0 14px; font-family: var(--font-display); font-weight: 400;
+  font-size: 1.85rem; line-height: 1.15; text-wrap: balance;
+}
+.msg { margin: 0; font-family: var(--font-hand); font-weight: 500; font-size: 1.65rem; line-height: 1.3; }
+.sign { margin: 20px 0 0; font-family: var(--font-hand); font-weight: 600; font-size: 1.5rem; color: var(--accent); text-align: right; }
+.close {
+  position: absolute; top: 12px; right: 12px; width: 40px; height: 40px;
+  display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer;
+}
+.close:hover { background: rgba(42,34,48,.1); }
+.close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.close svg { width: 20px; height: 20px; }
+
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .door.ready .leaf { box-shadow: 0 6px 14px rgba(0,0,0,.35), 0 0 0 1.5px var(--gold); }
+  #snow { display: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5c0 6.1-8 11-8 11z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v9H4z"/><path d="M3 7.5h18V11H3z"/><path d="M12 7.5V20"/><path d="M12 7.5C10.5 4 7 4 7 6.3c0 1.6 3 1.2 5 1.2zM12 7.5c1.5-3.5 5-3.5 5-1.2 0 1.6-3 1.2-5 1.2z"/></g></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4 6.7 6.7 0 0 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5L4.2 16.5"/><path d="M9.5 4.8L12 7l2.5-2.2M9.5 19.2L12 17l2.5 2.2"/></g></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main>
+  <header>
+    <p class="eyebrow" id="eyebrow">Diciembre</p>
+    <h1>Calendario de adviento</h1>
+    <p class="para" id="para"></p>
+    <p class="status" id="status"></p>
+    <div class="progress"><span id="count"></span><span class="bar" aria-hidden="true"><i id="fill"></i></span></div>
+    <span class="badge" id="badge" hidden>Modo prueba</span>
+  </header>
+
+  <ol class="grid" id="grid"></ol>
+
+  <p class="hint">Cada casilla se abre a la medianoche de su día.</p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title" tabindex="-1">
+    <button class="close" id="close" type="button" aria-label="Cerrar"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <span class="m-day" id="m-day" aria-hidden="true"></span>
+    <p class="eyebrow" id="m-type"></p>
+    <h2 id="m-title"></h2>
+    <p class="msg" id="m-msg"></p>
+    <p class="sign" id="m-sign"></p>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   PERSONALIZA AQUÍ
+   - para: cómo la llamas. Aparece bajo el título.
+   - firma: cómo cierras cada mensaje.
+   - dias: 24 entradas en orden (la primera es el 1 de diciembre).
+     t puede ser: mensaje, razon, plan, cancion, reto, vale.
+   Para ver todo desbloqueado sin esperar, agrega #prueba al final del enlace.
+   ============================================================ */
+const CONFIG = {
+  para: "mi amor",
+  firma: "Con todo mi amor",
+  dias: [
+    { t: "mensaje", title: "Empieza diciembre", text: "Hoy abres la primera casilla. Durante 24 días habrá un detalle para ti, y todos son por lo mismo: me haces feliz." },
+    { t: "razon",   title: "Tu risa", text: "Me encanta cómo te ríes cuando algo te da risa de verdad. Es mi sonido favorito." },
+    { t: "plan",    title: "Chocolate caliente", text: "Esta noche hacemos chocolate caliente. Yo lo preparo y tú eliges qué ver." },
+    { t: "cancion", title: "Primera canción", text: "Hoy empezamos nuestra lista de Navidad. Yo pongo la primera, y mañana me dices cuál sumar." },
+    { t: "reto",    title: "Tres cosas buenas", text: "Cuéntame tres cosas que te hicieron feliz esta semana. Yo te cuento las mías." },
+    { t: "razon",   title: "Lo cotidiano", text: "Contigo hasta un martes cualquiera se siente como un plan." },
+    { t: "plan",    title: "Cena de la casa", text: "Hoy cocino yo. Tú solo tienes que llegar con hambre." },
+    { t: "mensaje", title: "Una risa que recuerdo", text: "Piensa en algo que nos dio mucha risa hace tiempo y cuéntamelo hoy, como si yo no lo supiera." },
+    { t: "vale",    title: "Masaje de 15 minutos", text: "Este vale se canjea hoy. Sin prisa y sin preguntas." },
+    { t: "razon",   title: "Tu paciencia", text: "Gracias por tenerme paciencia incluso cuando no me la gano." },
+    { t: "plan",    title: "Luces de la ciudad", text: "Salimos a ver las luces de diciembre. Lleva abrigo, yo llevo algo caliente para tomar." },
+    { t: "mensaje", title: "Vamos por la mitad", text: "Mitad del calendario y no me canso de esto. Gracias por ser lo mejor de mi año." },
+    { t: "reto",    title: "Tu deseo", text: "Escribe en un papel algo que quieras lograr el año que viene. Lo guardamos y lo leemos en enero." },
+    { t: "vale",    title: "Tú eliges el plan", text: "Este vale cubre el próximo fin de semana: tú decides qué hacemos y yo no me quejo." },
+    { t: "razon",   title: "Los silencios", text: "Contigo hasta el silencio es cómodo. Eso no le pasa a cualquiera." },
+    { t: "cancion", title: "Tu turno", text: "Elige la canción que más te recuerde a nosotros y la agregamos a la lista." },
+    { t: "plan",    title: "Noche de galletas", text: "Hacemos galletas y las decoramos entre los dos. Gana la más fea." },
+    { t: "mensaje", title: "Lo que más admiro", text: "Admiro cómo sigues adelante aunque el día haya sido pesado. Se nota, y a mí me inspira." },
+    { t: "vale",    title: "Desayuno en la cama", text: "Este vale se canjea cuando quieras esta semana. Avisa una noche antes." },
+    { t: "reto",    title: "Foto de hoy", text: "Sácanos una foto juntos, la de hoy, sin arreglarnos. Será la portada de este diciembre." },
+    { t: "razon",   title: "Cómo me cuidas", text: "Cuando el día me pesa, siempre sabes qué decir o cuándo no decir nada." },
+    { t: "plan",    title: "Maratón navideña", text: "Noche de películas navideñas con manta, algo dulce y los celulares lejos." },
+    { t: "mensaje", title: "Casi es Nochebuena", text: "Mañana es Nochebuena. Hoy solo quiero darte las gracias por este año completo." },
+    { t: "mensaje", title: "Feliz Navidad", text: "Llegamos al final del calendario. Mi mejor regalo ya lo tengo: tú. Ahora mira debajo del árbol." }
+  ]
+};
+/* ============================================================ */
+
+const $ = s => document.querySelector(s);
+const TYPES = {
+  mensaje: { label: "Un mensaje", icon: "star" },
+  razon:   { label: "Una razón", icon: "heart" },
+  plan:    { label: "Plan de hoy", icon: "moon" },
+  cancion: { label: "Canción", icon: "note" },
+  reto:    { label: "Reto", icon: "snow" },
+  vale:    { label: "Vale por", icon: "gift" }
+};
+// Orden mezclado de las casillas, como en un calendario de cartón.
+const ORDER = [14,3,21,8,17,1,24,10,6,19,12,5,22,15,2,9,18,7,13,23,4,20,11,16];
+const KEY = "adviento-";
+
+function currentYear() { const n = new Date(); return n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear(); }
+let year = currentYear();
+let preview = location.hash === "#prueba";
+let opened = new Set();
+const previewOpened = new Set();
+
+function load() {
+  try { const raw = localStorage.getItem(KEY + year); if (raw) opened = new Set(JSON.parse(raw)); } catch (e) {}
+}
+function save() {
+  if (preview) return;
+  try { localStorage.setItem(KEY + year, JSON.stringify([...opened])); } catch (e) {}
+}
+const openedSet = () => (preview ? previewOpened : opened);
+const colorOf = n => (n * 7 + 3) % 4;
+const unlocked = d => preview || Date.now() >= new Date(year, 11, d).getTime();
+const midnight = dt => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate());
+
+/* Casillas */
+const grid = $("#grid");
+ORDER.forEach(n => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "door c" + colorOf(n);
+  b.dataset.day = n;
+  const icon = TYPES[CONFIG.dias[n - 1].t].icon;
+  b.innerHTML =
+    '<span class="inside"><svg class="ic" aria-hidden="true"><use href="#i-' + icon + '"/></svg></span>' +
+    '<span class="leaf"><span class="num">' + n + '</span><span class="tag"></span>' +
+    '<svg class="lock" aria-hidden="true"><use href="#i-lock"/></svg></span>';
+  li.appendChild(b);
+  grid.appendChild(li);
+});
+
+function update() {
+  const now = new Date();
+  const inDec = now.getFullYear() === year && now.getMonth() === 11;
+  const todayNum = inDec && now.getDate() <= 24 ? now.getDate() : null;
+  const set = openedSet();
+
+  grid.querySelectorAll(".door").forEach(b => {
+    const n = +b.dataset.day;
+    const open = unlocked(n);
+    const isOpened = open && set.has(n);
+    b.classList.toggle("locked", !open);
+    b.classList.toggle("ready", open && !isOpened);
+    b.classList.toggle("opened", isOpened);
+    b.querySelector(".tag").textContent = !preview && n === todayNum ? "hoy" : "";
+    b.setAttribute("aria-disabled", open ? "false" : "true");
+    b.setAttribute("aria-label",
+      !open ? "Casilla " + n + ", se abre el " + n + " de diciembre" :
+      isOpened ? "Casilla " + n + ", abierta. Volver a leer" :
+      "Casilla " + n + ", lista para abrir");
+  });
+
+  $("#eyebrow").textContent = "Diciembre " + year;
+  $("#para").textContent = "para " + CONFIG.para;
+  $("#badge").hidden = !preview;
+
+  let msg;
+  const start = new Date(year, 11, 1);
+  if (preview) {
+    msg = "Modo prueba: todas las casillas están disponibles. Quita #prueba del enlace para ver lo que verá ella.";
+  } else if (midnight(now) < start) {
+    const left = Math.round((start - midnight(now)) / 86400000);
+    msg = (left === 1 ? "Falta 1 día" : "Faltan " + left + " días") + " para abrir la primera casilla.";
+  } else if (todayNum) {
+    msg = "Hoy es " + todayNum + " de diciembre. Puedes abrir las casillas hasta el " + todayNum + ".";
+  } else {
+    msg = "Ya están disponibles las 24 casillas.";
+  }
+  $("#status").textContent = msg;
+
+  const count = set.size;
+  $("#count").textContent = count + " de 24 abiertas";
+  $("#fill").style.width = (count / 24 * 100) + "%";
+}
+
+/* Aviso */
+let toastTimer;
+function toast(text) {
+  const t = $("#toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+/* Carta */
+let lastFocus = null;
+function openModal(n, btn) {
+  const d = CONFIG.dias[n - 1];
+  const t = TYPES[d.t];
+  $("#m-day").textContent = n;
+  $("#m-type").textContent = "Diciembre " + n + " · " + t.label;
+  $("#m-title").textContent = d.title;
+  $("#m-msg").textContent = d.text;
+  $("#m-sign").textContent = CONFIG.firma;
+  $("#sheet").dataset.c = colorOf(n);
+  $("#sheet").scrollTop = 0;
+  $("#overlay").hidden = false;
+  document.body.classList.add("noscroll");
+  lastFocus = btn;
+  $("#close").focus();
+  if (n === 24) burst();
+}
+function closeModal() {
+  $("#overlay").hidden = true;
+  document.body.classList.remove("noscroll");
+  if (lastFocus) lastFocus.focus();
+}
+
+grid.addEventListener("click", e => {
+  const b = e.target.closest(".door");
+  if (!b) return;
+  const n = +b.dataset.day;
+  if (!unlocked(n)) {
+    b.classList.remove("shake");
+    void b.offsetWidth;
+    b.classList.add("shake");
+    toast("La casilla " + n + " se abre el " + n + " de diciembre.");
+    return;
+  }
+  openedSet().add(n);
+  save();
+  update();
+  openModal(n, b);
+});
+$("#close").addEventListener("click", closeModal);
+$("#overlay").addEventListener("click", e => { if (e.target.id === "overlay") closeModal(); });
+document.addEventListener("keydown", e => {
+  if ($("#overlay").hidden) return;
+  if (e.key === "Escape") closeModal();
+  if (e.key === "Tab") { e.preventDefault(); $("#close").focus(); }
+});
+
+window.addEventListener("hashchange", () => { preview = location.hash === "#prueba"; update(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) update(); });
+setInterval(update, 60000);
+
+/* Nieve */
+const cv = $("#snow");
+const ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W = 0, H = 0, flakes = [];
+function size() {
+  const r = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight;
+  cv.width = W * r; cv.height = H * r;
+  ctx.setTransform(r, 0, 0, r, 0, 0);
+  ctx.fillStyle = "#f6ead2";
+}
+function flake(top, fast) {
+  return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: Math.random() * 2 + .6,
+           v: (Math.random() * .6 + .3) * (fast ? 2.2 : 1), p: Math.random() * 6.28, a: Math.random() * .5 + .35, temp: !!fast };
+}
+function initSnow() { flakes = Array.from({ length: W < 600 ? 55 : 90 }, () => flake(false, false)); }
+function tick() {
+  ctx.clearRect(0, 0, W, H);
+  for (const f of flakes) {
+    f.y += f.v;
+    f.x += Math.sin(f.p + f.y / 60) * .35;
+    if (f.y > H + 5 && !f.temp) Object.assign(f, flake(true, false));
+    ctx.globalAlpha = f.a;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, 6.283);
+    ctx.fill();
+  }
+  flakes = flakes.filter(f => !(f.temp && f.y > H + 5));
+  requestAnimationFrame(tick);
+}
+function burst() {
+  if (reduce) return;
+  for (let i = 0; i < 110; i++) { const f = flake(true, true); f.y = -Math.random() * H; flakes.push(f); }
+}
+
+load();
+update();
+if (!reduce) {
+  size(); initSnow(); tick();
+  addEventListener("resize", () => { size(); });
+}
+</script>
+</body>
+</html>
