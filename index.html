@@ -191,6 +191,18 @@ h1 {
   box-shadow: 0 6px 18px rgba(42,34,48,.3);
   transform: rotate(-1.2deg); margin: 0 0 22px; background: #e6dcc4;
 }
+.items { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 16px; counter-reset: it; }
+.items[hidden] { display: none; }
+.items li {
+  counter-increment: it; position: relative; padding-left: 36px;
+  font-family: var(--font-hand); font-weight: 500; font-size: 1.4rem; line-height: 1.28;
+}
+.items li::before {
+  content: counter(it); position: absolute; left: 0; top: 3px; width: 25px; height: 25px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--accent); color: var(--cream);
+  font-family: var(--font-display); font-size: .85rem; line-height: 1;
+}
 .m-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .m-day { font-family: var(--font-display); font-size: 2.6rem; line-height: 1; color: var(--accent); opacity: .28; pointer-events: none; }
 .sheet .eyebrow { color: var(--accent); margin-bottom: 8px; }
@@ -262,6 +274,7 @@ h1 {
     <div class="m-head"><p class="eyebrow" id="m-type"></p><span class="m-day" id="m-day" aria-hidden="true"></span></div>
     <h2 id="m-title"></h2>
     <p class="msg" id="m-msg"></p>
+    <ol class="items" id="m-items" hidden></ol>
     <p class="sign" id="m-sign"></p>
   </div>
 </div>
@@ -272,7 +285,8 @@ h1 {
    - para: cómo la llamas. Aparece bajo el título.
    - firma: cómo cierras cada mensaje.
    - dias: 24 entradas en orden (la primera es el 1 de diciembre).
-     t puede ser: mensaje, razon, plan, cancion, reto, vale.
+     t puede ser: mensaje, razon, plan, cancion, reto, vale, carta.
+     Una entrada puede llevar además items: ["...", "..."] y se muestra como lista numerada.
      foto es el número de la lista "fotos" de más abajo (1 a 14).
    - fotos: archivos en la carpeta fotos/. src es la foto grande, th la miniatura que se ve
      al abrir la casilla y pos el encuadre (x y) para que no se corten las caras.
@@ -301,10 +315,15 @@ const CONFIG = {
     { t: "mensaje", foto: 1, title: "Unas margaritas para mi florecita", text: "Hoy abres la primera casilla y empiezan 24 días de detalles solo para ti. Hasta unas margaritas se ven más lindas a tu lado." },
     { t: "razon", foto: 3, title: "Tu risa", text: "Me encanta cómo te ríes cuando algo te da risa de verdad. Contigo se me sale lo más tonto, y me encanta." },
     { t: "plan", foto: 13, title: "Chocolate caliente", text: "Esta noche hacemos chocolate caliente, pelada cabezona. Yo lo preparo y tú eliges qué ver." },
-    { t: "cancion", foto: 5, title: "Primera canción", text: "Hoy empezamos nuestra lista de Navidad. Yo pongo la primera y mañana me dices cuál sumar, mis ojitos lindos." },
+    { t: "carta", foto: 4, title: "Cuatro meses", text: "Hoy cumplimos 4 meses y hay 4 cosas que siempre he querido decirte y no te digo por miedo.", items: [
+      "Que no importa el día o la circunstancia difícil, en tus manos encuentro el refugio para mi corazón herido.",
+      "Que me has hecho pasar mis límites cada día y cuestionar mis creencias actuales, y empiezo a creer cada día contigo que el amor sí existe. Y el mío está leyendo lo que le escribo en una aplicación todos los días 😛😛",
+      "Lo siento, a veces quisiera darte tanto, pero mi situación económica no es la mejor. Sé que al principio me decías que eras muy inmaduro, que podría no ser capaz, pero gracias a que crees en mí cada mañana, en cada gesto y palabra, puedo decir que estoy en el camino a ser el hombre que sueñas.",
+      "Que estos 4 meses parecen 4 años en tiempo, se sienten como 4 décadas en sentimientos y te amo como si llevara 4 eternidades haciéndolo."
+    ] },
     { t: "reto", foto: 11, title: "Tres cosas buenas", text: "Cuéntame tres cosas que te hicieron feliz esta semana. Yo te cuento las mías." },
     { t: "razon", foto: 8, title: "Lo cotidiano", text: "Contigo hasta un martes cualquiera se siente como un plan, peladita bonita." },
-    { t: "plan", foto: 12, title: "Volvamos a Donde Lula", text: "Esta semana volvemos a Donde Lula. Mesa para dos, tu mano en la mejilla y yo sin poder dejar de mirarte." },
+    { t: "mensaje", foto: 12, title: "Solo para ti", text: "No necesito un motivo para decirte lo que siento. Contigo todo se siente en su lugar: eres mi calma, mi risa y mi lugar favorito. Gracias por ser tú, amor de mi vida." },
     { t: "mensaje", foto: 2, title: "Una risa que recuerdo", text: "Piensa en algo que nos dio mucha risa hace tiempo y cuéntamelo hoy, como si yo no lo supiera." },
     { t: "vale", foto: 7, title: "Masaje de 15 minutos", text: "Este vale se canjea hoy, florecita. Sin prisa y sin preguntas." },
     { t: "razon", foto: 4, title: "Tu paciencia", text: "Gracias por tenerme paciencia incluso cuando no me la gano." },
@@ -313,7 +332,7 @@ const CONFIG = {
     { t: "reto", foto: 14, title: "Tu deseo", text: "Escribe en un papel algo que quieras lograr el año que viene. Lo guardamos y lo leemos juntos en enero." },
     { t: "vale", foto: 6, title: "Tú eliges el plan", text: "Este vale cubre el próximo fin de semana: tú decides qué hacemos y yo no me quejo, pelada cabezona." },
     { t: "razon", foto: 11, title: "Los silencios", text: "Contigo hasta el silencio es cómodo. Eso no le pasa a cualquiera." },
-    { t: "cancion", foto: 5, title: "Tu turno", text: "Elige la canción que más te recuerde a nosotros y la agregamos a la lista, mis ojitos lindos." },
+    { t: "cancion", foto: 5, title: "Tu turno", text: "Elige la canción que más te recuerde a nosotros y con ella empezamos nuestra lista de Navidad, mis ojitos lindos." },
     { t: "plan", foto: 3, title: "Noche de galletas", text: "Hacemos galletas y las decoramos entre los dos. Gana la más fea." },
     { t: "mensaje", foto: 2, title: "Lo que más admiro", text: "Admiro cómo sigues adelante aunque el día haya sido pesado. Se nota, y a mí me inspira, amor de mi vida." },
     { t: "vale", foto: 7, title: "Desayuno en la cama", text: "Este vale se canjea cuando quieras esta semana. Avisa una noche antes." },
@@ -333,7 +352,8 @@ const TYPES = {
   plan:    { label: "Plan de hoy", icon: "moon" },
   cancion: { label: "Canción", icon: "note" },
   reto:    { label: "Reto", icon: "snow" },
-  vale:    { label: "Vale por", icon: "gift" }
+  vale:    { label: "Vale por", icon: "gift" },
+  carta:   { label: "Cuatro cosas", icon: "heart" }
 };
 // Orden mezclado de las casillas, como en un calendario de cartón.
 const ORDER = [14,3,21,8,17,1,24,10,6,19,12,5,22,15,2,9,18,7,13,23,4,20,11,16];
@@ -451,6 +471,10 @@ function openModal(n, btn) {
   $("#m-type").textContent = "Diciembre " + n + " · " + t.label;
   $("#m-title").textContent = d.title;
   $("#m-msg").textContent = d.text;
+  const ul = $("#m-items");
+  ul.textContent = "";
+  (d.items || []).forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+  ul.hidden = !(d.items && d.items.length);
   $("#m-sign").textContent = CONFIG.firma;
   $("#sheet").dataset.c = colorOf(n);
   $("#sheet").scrollTop = 0;
